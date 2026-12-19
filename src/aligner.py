@@ -176,8 +176,12 @@ def _best_subset_pair(
     if not src_subsets or not trg_subsets:
         return None
 
-    source_batch = [[sources[i] for i in s_sub] for s_sub in src_subsets for _ in trg_subsets]
-    target_batch = [[targets[j] for j in t_sub] for _ in src_subsets for t_sub in trg_subsets]
+    source_batch = [
+        [sources[i] for i in s_sub] for s_sub in src_subsets for _ in trg_subsets
+    ]
+    target_batch = [
+        [targets[j] for j in t_sub] for _ in src_subsets for t_sub in trg_subsets
+    ]
     scores = labse_score_batch(source_batch, target_batch)
 
     best_score = -float("inf")
@@ -250,7 +254,9 @@ def _reevaluate_alignments(
             kept.append({"source": src_idx, "target": trg_idx})
         elif len(src_idx) > 1 and len(trg_idx) > 1:
             kept.extend(
-                _split_mn(src_idx, trg_idx, sources, targets, score_threshold, contiguous)
+                _split_mn(
+                    src_idx, trg_idx, sources, targets, score_threshold, contiguous
+                )
             )
         else:
             best = _best_subset_pair(src_idx, trg_idx, sources, targets, contiguous)
@@ -310,19 +316,32 @@ def _absorb_nulls_heap(
         )
         base = base_scores[aln_idx]
         ver = versions[aln_idx]
-        for (side, absorbed_idx, new_src, new_trg), new_score in zip(cands, cand_scores):
+        for (side, absorbed_idx, new_src, new_trg), new_score in zip(
+            cands, cand_scores
+        ):
             delta = float(new_score) - base
             if delta > 0:
                 heapq.heappush(
                     heap,
-                    (-delta, aln_idx, ver, side, absorbed_idx, float(new_score), new_src, new_trg),
+                    (
+                        -delta,
+                        aln_idx,
+                        ver,
+                        side,
+                        absorbed_idx,
+                        float(new_score),
+                        new_src,
+                        new_trg,
+                    ),
                 )
 
     for idx in range(len(kept)):
         push_candidates(idx)
 
     while heap:
-        _, aln_idx, ver, side, absorbed_idx, new_score, new_src, new_trg = heapq.heappop(heap)
+        _, aln_idx, ver, side, absorbed_idx, new_score, new_src, new_trg = (
+            heapq.heappop(heap)
+        )
         if ver != versions[aln_idx]:
             continue
         free_set = free_sources if side == "s" else free_targets
@@ -426,7 +445,9 @@ def readjust_path(
         key=lambda a: (min(a["source"]), min(a["target"])),
     )
 
-    kept = _reevaluate_alignments(ordered, sources, targets, score_threshold, contiguous)
+    kept = _reevaluate_alignments(
+        ordered, sources, targets, score_threshold, contiguous
+    )
 
     used_sources = {i for a in kept for i in a["source"]}
     used_targets = {j for a in kept for j in a["target"]}
