@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import json
+import shutil
+import zipfile
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Mapping, Sequence
@@ -77,3 +79,36 @@ def save_pipeline_results(
         encoding="utf-8",
     )
     return results_path
+
+
+def zip_run_results(
+    run_dir: str | Path,
+    zip_path: str | Path = "results.zip",
+    kaggle_working_dir: str | Path = "/kaggle/working",
+) -> list[Path]:
+    """Package a run directory (results.json + predictions/) into results.zip.
+
+    When running inside Kaggle (where `/kaggle/working` exists), also copies the
+    zip archive to `/kaggle/working/results.zip` if `zip_path` points elsewhere.
+    """
+    source_dir = Path(run_dir).resolve()
+    if not source_dir.is_dir():
+        raise FileNotFoundError(f"Run directory not found: {source_dir}")
+
+    target_zip = Path(zip_path).resolve()
+    target_zip.parent.mkdir(parents=True, exist_ok=True)
+
+    with zipfile.ZipFile(target_zip, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        for file_path in sorted(source_dir.rglob("*")):
+            if file_path.is_file():
+                zf.write(file_path, arcname=file_path.relative_to(source_dir))
+
+    written_paths = [target_zip]
+    kaggle_dir = Path(kaggle_working_dir)
+    if kaggle_dir.is_dir():
+        kaggle_zip = (kaggle_dir / target_zip.name).resolve()
+        if kaggle_zip != target_zip:
+            shutil.copy2(target_zip, kaggle_zip)
+            written_paths.append(kaggle_zip)
+
+    return written_paths

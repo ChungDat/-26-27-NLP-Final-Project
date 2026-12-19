@@ -9,7 +9,7 @@ wheels/
 # Virtual environments
 .venv
 *.zip
-is-en_alignment-test-set/
+results/
 nomnaocr/
 dta_kernkorpus_2021-05-13/
 dai-viet-su-ky-toan-thu-ban-dich.pdf
