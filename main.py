@@ -4,7 +4,7 @@ import argparse
 from pathlib import Path
 
 from src.aligner import create_alignments, readjust_path, sent_align_stage_1
-from src.dataloader import IsEnDataLoader
+from src.dataloader import EngIslDataLoader, DeuFraDataLoader
 from src.evaluate import evaluate_corpus, evaluate_document
 from src.writer import save_pipeline_results, zip_run_results
 
@@ -15,23 +15,15 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--document-name",
-        default="is-en_alignment-test-set",
+        required=True,
+        choices=("bleualign", "parice"),
         help="Dataset name used for labeling the run output.",
     )
     parser.add_argument(
         "--data-dir",
-        default=None,
-        help="Path to dataset directory (defaults to ./<document-name>).",
-    )
-    parser.add_argument(
-        "--output-dir",
-        default="results",
-        help="Directory to store per-run results.",
-    )
-    parser.add_argument(
-        "--zip-path",
-        default="results.zip",
-        help="Path to write the output zip archive.",
+        required=True,
+        choices=("eval-data/bluealign", "eval-data/parice"),
+        help="Path to dataset directory.",
     )
     parser.add_argument(
         "--source-mode",
@@ -81,7 +73,10 @@ def run_pipeline(args: argparse.Namespace) -> Path:
         "INCLUDE_NULLS": args.include_nulls,
     }
 
-    dataloader = IsEnDataLoader(data_dir)
+    if data_dir == "eval-data/bluealign":
+        dataloader = DeuFraDataLoader(data_dir)
+    else:
+        dataloader = EngIslDataLoader(data_dir)
     document_types = sorted(dataloader.types)
     print(f"Loaded {len(document_types)} document types: {document_types}")
 
@@ -171,11 +166,13 @@ def run_pipeline(args: argparse.Namespace) -> Path:
         corpus_metrics=corpus_metrics,
         document_results=document_results,
         predictions_by_type=predictions_by_type,
-        output_dir=args.output_dir,
+        output_dir=Path("results") / args.document_name,
     )
     print(f"\nSaved pipeline results to: {results_path.resolve()}")
 
-    zip_paths = zip_run_results(results_path.parent, zip_path=args.zip_path)
+    zip_paths = zip_run_results(
+        results_path.parent, zip_path=Path("results") / (args.document_name + ".zip")
+    )
     for zip_path in zip_paths:
         print(f"Created archive: {zip_path}")
 

@@ -21,21 +21,42 @@ def _parse_alignment(text: str) -> tuple[list[int], list[int]]:
     return list1, list2
 
 
-class IsEnDataLoader:
+class BaseDataLoader:
     def __init__(self, directory: str | Path):
         self.directory = Path(directory)
-        self.types = list({f.name.split("-")[0] for f in self.directory.glob("*.txt")})
+        self.types = []
+        self.source_lang = ""
+        self.target_lang = ""
         self.sources: dict[str, list[str]] = defaultdict(list)
         self.targets: dict[str, list[str]] = defaultdict(list)
         self.alignments: dict[str, list[dict[str, list[int]]]] = defaultdict(list)
+
+
+class EngIslDataLoader(BaseDataLoader):
+    def __init__(self, directory: str | Path):
+        super().__init__(directory)
+        self.types = [
+            "es_1",
+            "n_1",
+            "n_2",
+            "n_3",
+            "s_1",
+            "s_2",
+            "s_3",
+            "t_1",
+            "t_2",
+            "u_1",
+        ]
+        self.source_lang = "eng"
+        self.target_lang = "isl"
         self._load_data()
 
     def _load_data(self):
         if self.directory.exists():
             for type in self.types:
-                source_file = self.directory / (type + "-en.txt")
-                target_file = self.directory / (type + "-is.txt")
-                alignment_file = self.directory / (type + "-alignments.txt")
+                source_file = self.directory / self.source_lang / (type + ".txt")
+                target_file = self.directory / self.target_lang / (type + ".txt")
+                alignment_file = self.directory / "gold" / (type + ".txt")
 
                 with open(source_file, "r", encoding="utf-8") as f:
                     for line in f:
@@ -58,7 +79,44 @@ class IsEnDataLoader:
             raise FileNotFoundError(f"Can't find {self.directory} directory.")
 
 
+class DeuFraDataLoader(BaseDataLoader):
+    def __init__(self, directory: str | Path):
+        super().__init__(directory)
+        self.types = ["test0", "test1", "test2", "test3", "test4", "test5", "test6"]
+        self.source_lang = "deu"
+        self.target_lang = "fra"
+        self._load_data()
+
+    def _load_data(self):
+        if self.directory.exists():
+            for type in self.types:
+                source_file = self.directory / self.source_lang / (type + ".txt")
+                target_file = self.directory / self.target_lang / (type + ".txt")
+                alignment_file = self.directory / "gold" / (type + ".txt")
+
+                with open(source_file, "r", encoding="utf-8") as f:
+                    for line in f:
+                        line = line.rstrip("\n").strip()
+                        self.sources[type].append(_normalize_text(line))
+
+                with open(target_file, "r", encoding="utf-8") as f:
+                    for line in f:
+                        line = line.rstrip("\n").strip()
+                        self.targets[type].append(_normalize_text(line))
+
+                with open(alignment_file, "r", encoding="utf-8") as f:
+                    for line in f:
+                        line = line.rstrip("\n").strip()
+                        source_indices, target_indices = _parse_alignment(line)
+                        self.alignments[type].append(
+                            {"source": source_indices, "target": target_indices}
+                        )
+        else:
+            raise FileNotFoundError(f"Can't find {self.directory} directory.")
+
+
 if __name__ == "__main__":
-    dataloader = IsEnDataLoader("is-en_alignment-test-set")
-    dataloader._load_data()
-    print(dataloader.alignments)
+    end_isl_dataloader = EngIslDataLoader(Path("eval-data/parice"))
+    deu_fra_dataloader = DeuFraDataLoader(Path("eval-data/bleualign"))
+    print(end_isl_dataloader.alignments)
+    print(deu_fra_dataloader.alignments)
