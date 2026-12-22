@@ -22,7 +22,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--data-dir",
         required=True,
-        choices=("eval-data/bluealign", "eval-data/parice"),
+        choices=("eval-data/bleualign", "eval-data/parice"),
         help="Path to dataset directory.",
     )
     parser.add_argument(
@@ -73,7 +73,7 @@ def run_pipeline(args: argparse.Namespace) -> Path:
         "INCLUDE_NULLS": args.include_nulls,
     }
 
-    if data_dir == "eval-data/bluealign":
+    if data_dir == "eval-data/bleualign":
         dataloader = DeuFraDataLoader(data_dir)
     else:
         dataloader = EngIslDataLoader(data_dir)
