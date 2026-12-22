@@ -3,9 +3,10 @@ from __future__ import annotations
 import json
 import shutil
 import zipfile
+from collections.abc import Mapping, Sequence
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Mapping, Sequence
+from typing import Any
 
 from src.evaluate import AlignmentDict
 

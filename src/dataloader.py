@@ -116,7 +116,7 @@ class DeuFraDataLoader(BaseDataLoader):
 
 
 if __name__ == "__main__":
-    end_isl_dataloader = EngIslDataLoader(Path("eval-data/parice"))
+    # end_isl_dataloader = EngIslDataLoader(Path("eval-data/parice"))
     deu_fra_dataloader = DeuFraDataLoader(Path("eval-data/bleualign"))
-    print(end_isl_dataloader.alignments)
+    # print(end_isl_dataloader.alignments)
     print(deu_fra_dataloader.alignments)

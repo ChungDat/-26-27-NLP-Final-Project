@@ -4,7 +4,7 @@ import argparse
 from pathlib import Path
 
 from src.aligner import create_alignments, readjust_path, sent_align_stage_1
-from src.dataloader import EngIslDataLoader, DeuFraDataLoader
+from src.dataloader import DeuFraDataLoader, EngIslDataLoader
 from src.evaluate import evaluate_corpus, evaluate_document
 from src.writer import save_pipeline_results, zip_run_results
 
@@ -73,10 +73,12 @@ def run_pipeline(args: argparse.Namespace) -> Path:
         "INCLUDE_NULLS": args.include_nulls,
     }
 
-    if data_dir == "eval-data/bleualign":
+    if data_dir == Path("eval-data/bleualign"):
         dataloader = DeuFraDataLoader(data_dir)
-    else:
+    elif data_dir == Path("eval-data/parice"):
         dataloader = EngIslDataLoader(data_dir)
+    else:
+        raise ValueError(f"Invalid data_dir: {data_dir}")
     document_types = sorted(dataloader.types)
     print(f"Loaded {len(document_types)} document types: {document_types}")
 
