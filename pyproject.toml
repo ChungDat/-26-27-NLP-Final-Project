@@ -11,4 +11,5 @@ dependencies = [
     "rich>=15.0.0",
     "sentence-transformers>=6.3.0",
     "six>=1.17.0",
+    "streamlit>=1.69.0",
 ]
