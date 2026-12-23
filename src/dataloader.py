@@ -115,8 +115,81 @@ class DeuFraDataLoader(BaseDataLoader):
             raise FileNotFoundError(f"Can't find {self.directory} directory.")
 
 
+class ChiSinoDataLoader(BaseDataLoader):
+    def __init__(self, directory: str | Path):
+        super().__init__(directory)
+        self.types = ["dvsktt_1"]
+        self.source_lang = "chi"
+        self.target_lang = "sino"
+        self._load_data()
+
+    def _load_data(self):
+        if self.directory.exists():
+            for type in self.types:
+                source_file = self.directory / self.source_lang / (type + ".txt")
+                target_file = self.directory / self.target_lang / (type + ".txt")
+                alignment_file = self.directory / "gold-sino" / (type + ".txt")
+
+                with open(source_file, "r", encoding="utf-8") as f:
+                    for line in f:
+                        line = line.rstrip("\n").strip()
+                        self.sources[type].append(_normalize_text(line))
+
+                with open(target_file, "r", encoding="utf-8") as f:
+                    for line in f:
+                        line = line.rstrip("\n").strip()
+                        self.targets[type].append(_normalize_text(line))
+
+                with open(alignment_file, "r", encoding="utf-8") as f:
+                    for line in f:
+                        line = line.rstrip("\n").strip()
+                        source_indices, target_indices = _parse_alignment(line)
+                        self.alignments[type].append(
+                            {"source": source_indices, "target": target_indices}
+                        )
+        else:
+            raise FileNotFoundError(f"Can't find {self.directory} directory.")
+
+
+# class ChiVieDataLoader(BaseDataLoader):
+#     def __init__(self, directory: str | Path):
+#         super().__init__(directory)
+#         self.types = ["dvsktt_1"]
+#         self.source_lang = "chi"
+#         self.target_lang = "vie"
+#         self._load_data()
+
+#     def _load_data(self):
+#         if self.directory.exists():
+#             for type in self.types:
+#                 source_file = self.directory / self.source_lang / (type + ".txt")
+#                 target_file = self.directory / self.target_lang / (type + ".txt")
+#                 alignment_file = self.directory / "gold-vie" / (type + ".txt")
+
+#                 with open(source_file, "r", encoding="utf-8") as f:
+#                     for line in f:
+#                         line = line.rstrip("\n").strip()
+#                         self.sources[type].append(_normalize_text(line))
+
+#                 with open(target_file, "r", encoding="utf-8") as f:
+#                     for line in f:
+#                         line = line.rstrip("\n").strip()
+#                         self.targets[type].append(_normalize_text(line))
+
+#                 with open(alignment_file, "r", encoding="utf-8") as f:
+#                     for line in f:
+#                         line = line.rstrip("\n").strip()
+#                         source_indices, target_indices = _parse_alignment(line)
+#                         self.alignments[type].append(
+#                             {"source": source_indices, "target": target_indices}
+#                         )
+#         else:
+#             raise FileNotFoundError(f"Can't find {self.directory} directory.")
+
+
 if __name__ == "__main__":
     # end_isl_dataloader = EngIslDataLoader(Path("eval-data/parice"))
-    deu_fra_dataloader = DeuFraDataLoader(Path("eval-data/bleualign"))
-    # print(end_isl_dataloader.alignments)
-    print(deu_fra_dataloader.alignments)
+    # deu_fra_dataloader = DeuFraDataLoader(Path("eval-data/bleualign"))
+    chi_sino_dataloader = ChiSinoDataLoader(Path("eval-data/dvsktt"))
+    # chi_vie_dataloader = ChiVieDataLoader(Path("eval-data/dvsktt"))
+    print(chi_sino_dataloader.alignments)

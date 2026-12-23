@@ -14,3 +14,12 @@ nomnaocr/
 dta_kernkorpus_2021-05-13/
 dai-viet-su-ky-toan-thu-ban-dich.pdf
 CQ_TKB-LT-va-TH-HK1-2627_SV.pdf
+
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz

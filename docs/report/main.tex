@@ -1,0 +1,177 @@
+\documentclass[11pt]{article}
+
+% Change "review" to "final" to generate the final (sometimes called camera-ready) version.
+% Change to "preprint" to generate a non-anonymous version with page numbers.
+\usepackage[review]{acl}
+% \usepackage{acl}
+
+% Standard package includes
+\usepackage{times}
+\usepackage{latexsym}
+
+% For proper rendering and hyphenation of words containing Latin characters (including in bib files)
+\usepackage[T1]{fontenc}
+% For Vietnamese characters
+\usepackage[T5]{fontenc}
+% See https://www.latex-project.org/help/documentation/encguide.pdf for other character sets
+
+% This assumes your files are encoded as UTF8
+\usepackage[utf8]{inputenc}
+
+% This is not strictly necessary, and may be commented out,
+% but it will improve the layout of the manuscript,
+% and will typically save some space.
+\usepackage{microtype}
+
+% This is also not strictly necessary, and may be commented out.
+% However, it will improve the aesthetics of text in
+% the typewriter font.
+% \usepackage{inconsolata}
+
+% Including images in your LaTeX document requires adding
+% additional package(s)
+\usepackage{graphicx}
+
+% If the title and author information does not fit in the area allocated, uncomment the following
+%
+%\setlength\titlebox{<dim>}
+%
+% and set <dim> to something 5cm or larger.
+
+\title{Instructions for *ACL Proceedings}
+
+% Author information can be set in various styles:
+% For several authors from the same institution:
+% \author{Author 1 \and ... \and Author n \\
+%         Address line \\ ... \\ Address line}
+% if the names do not fit well on one line use
+%         Author 1 \\ {\bf Author 2} \\ ... \\ {\bf Author n} \\
+% For authors from different institutions:
+% \author{Author 1 \\ Address line \\  ... \\ Address line
+%         \And  ... \And
+%         Author n \\ Address line \\ ... \\ Address line}
+% To start a separate ``row'' of authors use \AND, as in
+% \author{Author 1 \\ Address line \\  ... \\ Address line
+%         \AND
+%         Author 2 \\ Address line \\ ... \\ Address line \And
+%         Author 3 \\ Address line \\ ... \\ Address line}
+
+\author{First Author \\
+  Affiliation / Address line 1 \\
+  Affiliation / Address line 2 \\
+  Affiliation / Address line 3 \\
+  \texttt{email@domain} \\\And
+  Second Author \\
+  Affiliation / Address line 1 \\
+  Affiliation / Address line 2 \\
+  Affiliation / Address line 3 \\
+  \texttt{email@domain} \\}
+
+%\author{
+%  \textbf{First Author\textsuperscript{1}},
+%  \textbf{Second Author\textsuperscript{1,2}},
+%  \textbf{Third T. Author\textsuperscript{1}},
+%  \textbf{Fourth Author\textsuperscript{1}},
+%\\
+%  \textbf{Fifth Author\textsuperscript{1,2}},
+%  \textbf{Sixth Author\textsuperscript{1}},
+%  \textbf{Seventh Author\textsuperscript{1}},
+%  \textbf{Eighth Author \textsuperscript{1,2,3,4}},
+%\\
+%  \textbf{Ninth Author\textsuperscript{1}},
+%  \textbf{Tenth Author\textsuperscript{1}},
+%  \textbf{Eleventh E. Author\textsuperscript{1,2,3,4,5}},
+%  \textbf{Twelfth Author\textsuperscript{1}},
+%\\
+%  \textbf{Thirteenth Author\textsuperscript{3}},
+%  \textbf{Fourteenth F. Author\textsuperscript{2,4}},
+%  \textbf{Fifteenth Author\textsuperscript{1}},
+%  \textbf{Sixteenth Author\textsuperscript{1}},
+%\\
+%  \textbf{Seventeenth S. Author\textsuperscript{4,5}},
+%  \textbf{Eighteenth Author\textsuperscript{3,4}},
+%  \textbf{Nineteenth N. Author\textsuperscript{2,5}},
+%  \textbf{Twentieth Author\textsuperscript{1}}
+%\\
+%\\
+%  \textsuperscript{1}Affiliation 1,
+%  \textsuperscript{2}Affiliation 2,
+%  \textsuperscript{3}Affiliation 3,
+%  \textsuperscript{4}Affiliation 4,
+%  \textsuperscript{5}Affiliation 5
+%\\
+%  \small{
+%    \textbf{Correspondence:} \href{mailto:email@domain}{email@domain}
+%  }
+%}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+
+\end{abstract}
+
+\section{Introduction}
+% Giới thiệu bài toán, động lực, bối cảnh và mục tiêu của đồ án. Cuối phần Introduction nên nêu rõ những nội dung chính mà nhóm đã thực hiện hoặc đóng góp của đồ án.
+
+\section{Background}
+% Mô tả chi tiết bài toán, bao gồm phạm vi, input, output và ví dụ minh họa. Có thể sử dụng hình ảnh, bảng hoặc sơ đồ để giúp người đọc hiểu rõ bài toán.
+
+\section{Related Work}
+% Trình bày ngắn gọn các nghiên cứu/phương pháp liên quan trực tiếp đến đề tài. Tài liệu được cung cấp trong cột Note là tài liệu tham khảo khởi đầu, không bắt buộc nhóm phải thực hiện hoàn toàn theo tài liệu này.
+
+\section{Method}
+% Mô tả phương pháp/mô hình được sử dụng trong đồ án. Cần trình bày đủ chi tiết để người đọc hiểu được pipeline, các thành phần chính và sự khác biệt so với baseline hoặc phương pháp tham khảo. Khuyến khích sử dụng sơ đồ kiến trúc.
+
+% Nhóm có thể sử dụng code có sẵn từ tài liệu tham khảo, các công trình tương tự, thư viện/framework hiện có hoặc tự cài đặt. Cần trích dẫn và ghi rõ nguồn đối với code, mô hình hoặc phương pháp được kế thừa.
+
+\section{Experimental Setup}
+% Mô tả dữ liệu, cách xử lý dữ liệu, cách chia train/dev/test (nếu có), các mô hình/baseline, thiết lập thực nghiệm và các độ đo đánh giá.
+
+% Có thể sử dụng dữ liệu trong tài liệu tham khảo hoặc dữ liệu bên ngoài. Khuyến khích và có điểm cộng đối với dữ liệu tiếng Việt, dữ liệu liên quan đến Việt Nam hoặc dữ liệu từ đồ án giữa kỳ.
+
+% ác độ đo cần phù hợp và là những độ đo tự động phổ biến của bài toán. Nếu sử dụng human evaluation hoặc LLM-as-a-judge, cần mô tả rõ quy trình và tiêu chí đánh giá.
+
+\section{Results and Analysis}
+% Đây là một trong những phần quan trọng nhất của báo cáo. Không chỉ trình bày bảng kết quả mà cần phân tích và giải thích kết quả. Phần này phải bao gồm:
+% - Phân tích định lượng: so sánh kết quả giữa các phương pháp/baseline, cấu hình
+hoặc dữ liệu; có thể thực hiện ablation study nếu phù hợp.
+% - Phân tích định tính: phân tích các ví dụ cụ thể, trường hợp mô hình làm tốt,
+trường hợp thất bại, error analysis và các trường hợp khó.
+% - Thảo luận nguyên nhân của các kết quả quan sát được thay vì chỉ mô tả số liệu.
+
+\section{Conclusion and Future Work}
+% Tóm tắt những kết quả chính, hạn chế của đồ án và đề xuất các hướng phát triển tiếp theo. Hướng phát triển cần xuất phát từ kết quả và những vấn đề nhóm quan sát được trong quá trình thực nghiệm.
+
+\section{Summarization of the proposed method}
+% Nếu các bạn có đề xuất phương pháp giải quyết khác/tốt hơn so với tài liệu tham khảo, các bạn tóm tắt lại trong phần này.
+
+\section{Data, source code and notebook}
+% Mã nguồn, dữ liệu được sử dụng trong đề tài được nén, upload lên google drive và ghi đường link vào.
+
+% Bibliography entries for the entire Anthology, followed by custom entries
+% \bibliography{custom,anthology-1,anthology-2}
+
+% Custom bibliography entries only
+% \bibliography{custom}
+
+% Tất cả bài báo, bộ dữ liệu, mô hình, mã nguồn, thư viện và các nguồn được sử dụng cần được trích dẫn đầy đủ.
+
+% Hình ảnh, bảng biểu hoặc kết quả lấy hoặc chỉnh sửa từ công trình khác phải ghi rõ nguồn. Không được sao chép nội dung từ bài báo hoặc các nguồn khác mà không trích dẫn.
+
+% Tài liệu trong cột Note của danh sách đề tài chỉ là tài liệu tham khảo, không phải đặc tả bắt buộc của đồ án. Nhóm được phép lựa chọn phương pháp, dữ liệu hoặc thiết kế thực nghiệm khác nếu phù hợp với bài toán.
+
+\appendix
+
+% Báo cáo cần thể hiện được toàn bộ quá trình từ xác định bài toán → lựa chọn dữ liệu và phương pháp → thiết kế thực nghiệm → đánh giá → phân tích kết quả → đề xuất hướng phát triển.
+
+% Trọng tâm của báo cáo là thực nghiệm và phân tích, không phải chỉ tóm tắt tài liệu tham khảo. Nhóm cần chứng minh được rằng mình hiểu bài toán, hiểu phương pháp đang sử dụng, biết cách đánh giá kết quả và có khả năng phân tích những điểm mạnh, điểm yếu của hệ thống.
+
+% Do giới hạn của ACL Short Paper, nội dung cần được trình bày cô đọng. Ưu tiên các bảng kết quả, hình minh họa và phân tích có giá trị; tránh dành quá nhiều không gian để mô tả kiến thức nền hoặc tóm tắt dài dòng các bài báo liên quan.
+
+\section{Appendix}
+\label{sec:appendix}
+
+This is an appendix.
+
+\end{document}
