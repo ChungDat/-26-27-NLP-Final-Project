@@ -41,6 +41,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--score-threshold", type=float, default=0.4)
     parser.add_argument("--exceeding-threshold", type=int, default=80)
     parser.add_argument("--word-penalty", type=float, default=0.01)
+    parser.add_argument("--free-concatenations", type=int, default=2)
     parser.add_argument(
         "--no-contiguous",
         action="store_true",
@@ -76,6 +77,7 @@ def main() -> None:
         score_threshold=args.score_threshold,
         exceeding_threshold=args.exceeding_threshold,
         word_penalty=args.word_penalty,
+        free_concatenations=args.free_concatenations,
         contiguous=not args.no_contiguous,
     )
     gold_dir = Path(args.data_dir) / "gold" if args.data_dir else None

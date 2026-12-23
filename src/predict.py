@@ -31,6 +31,7 @@ def run_prediction(
     score_threshold: float = 0.4,
     exceeding_threshold: int = 80,
     word_penalty: float = 0.01,
+    free_concatenations: int = 2,
     contiguous: bool = True,
 ) -> Path:
     """Run alignment prediction for a dataset and write per-document `.txt` + `predictions.json`."""
@@ -50,6 +51,7 @@ def run_prediction(
         "SCORE_THRESHOLD": score_threshold,
         "EXCEEDING_THRESHOLD": exceeding_threshold,
         "WORD_PENALTY": word_penalty,
+        "FREE_CONCATENATIONS": free_concatenations,
         "CONTIGUOUS": contiguous,
     }
 
@@ -72,6 +74,7 @@ def run_prediction(
             score_threshold,
             exceeding_threshold,
             word_penalty,
+            free_concatenations,
         )
         stage_1_alignments = create_alignments(predecessors, sources, targets)
         stage_2_alignments = readjust_path(

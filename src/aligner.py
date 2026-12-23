@@ -54,6 +54,7 @@ def sent_align_stage_1(
     score_threshold: float,
     exceeding_threshold: int,
     word_penalty: float,
+    free_concatenations: int = 2,
 ) -> tuple[NDArray, dict[tuple[int, int], tuple[int, int]]]:
     """SentAlign algorithm stage 1. Scoring and build matrix score for nodes, the matrix has size of len(sources) + 1 x len(targets) + 1. A node at (i, j) indicates the algorithm has used up to sentence i-1 from source and sentence j-1 from target, 0-indexed.
 
@@ -95,8 +96,10 @@ def sent_align_stage_1(
                     if from_node[0] < 0 or from_node[1] < 0:
                         continue
 
-                    source: list[str] = sources[from_node[0] : row]
-                    target: list[str] = targets[from_node[1] : col]
+                    source: list[str] = sources[
+                        from_node[0] : row
+                    ]  # `sources`` is 0-indexed while `score_matrix` node (0, 0) is the initial node represents *no sentences*, so to `row` (excluded) is actually sentence `row` (included)
+                    target: list[str] = targets[from_node[1] : col]  # same for target
 
                     source_batch.append(source)
                     target_batch.append(target)
@@ -113,6 +116,7 @@ def sent_align_stage_1(
                         score_batch,
                         exceeding_threshold,
                         word_penalty,
+                        free_concatenations,
                     )
 
                     rows, cols = zip(*from_batch)

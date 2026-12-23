@@ -96,6 +96,7 @@ def alignment_score(
     score: float | np.floating,
     exceeding_threshold: int,
     word_penalty: float,
+    free_concatenations: int = 2,
 ) -> np.float32:
     """Alignment LaBSE score with penalty-adjustments.
 
@@ -107,6 +108,7 @@ def alignment_score(
         score: Raw LaBSE cosine similarity score.
         exceeding_threshold: Exceeding threshold before applying penalty.
         word_penalty: Penalty for each exceeding word.
+        free_concatenations: Number of sentences in a link before merge power penalty applies.
     """
     n_exceeding_word = max(
         count_text(source_text, source_mode) - exceeding_threshold,
@@ -116,8 +118,10 @@ def alignment_score(
         np.int64(0),
     )
     n_sentences = len(source_text) + len(target_text)
+    exponent = max(1, n_sentences - free_concatenations + 1)
+    scaled_score = max(float(score), 0.0) ** exponent
 
-    return np.float32(n_sentences * score - n_exceeding_word * word_penalty)
+    return np.float32(n_sentences * scaled_score - n_exceeding_word * word_penalty)
 
 
 def alignment_score_batch(
@@ -128,6 +132,7 @@ def alignment_score_batch(
     score: NDArray[np.floating],
     exceeding_threshold: int,
     word_penalty: float,
+    free_concatenations: int = 2,
 ) -> NDArray[np.float32]:
     """Alignment LaBSE score with penalty-adjustments on batch.
 
@@ -139,6 +144,7 @@ def alignment_score_batch(
         score: Raw LaBSE cosine similarity scores of shape (B,).
         exceeding_threshold: Exceeding threshold before applying penalty.
         word_penalty: Penalty for each exceeding word.
+        free_concatenations: Number of sentences in a link before merge power penalty applies.
     """
     batch_size = len(source_batch)
     if len(target_batch) != batch_size:
@@ -163,8 +169,10 @@ def alignment_score_batch(
         [len(s) + len(t) for s, t in zip(source_batch, target_batch)],
         dtype=np.int64,
     )
+    exponents = np.maximum(1, n_sentences - free_concatenations + 1)
+    scaled_scores = np.power(np.maximum(score_arr, 0.0), exponents)
 
-    return (n_sentences * score_arr - n_exceeding_word * word_penalty).astype(
+    return (n_sentences * scaled_scores - n_exceeding_word * word_penalty).astype(
         np.float32
     )
 
