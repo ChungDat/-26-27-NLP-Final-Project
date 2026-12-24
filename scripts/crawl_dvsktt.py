@@ -20,7 +20,7 @@ URLS = [
     "https://nomfoundation.org/nom-project/history-of-greater-vietnam/Fulltext/106-Khao-tong-luan?uiLang=vn",
 ]
 
-DEFAULT_OUTPUT = Path("eval-data/dvsktt/vie/dvsktt_1.txt")
+DEFAULT_OUTPUT = Path("eval-data/dvsktt-vie/vie/dvsktt_1.txt")
 REPLACEMENT_CHAR = "\u3013"
 VOID_TAGS = {
     "area",
@@ -38,7 +38,7 @@ VOID_TAGS = {
     "track",
     "wbr",
 }
-BLOCK_SEPARATOR_TAGS = {"br", "p", "div", "li", "td", "th", "tr"}
+BLOCK_SEPARATOR_TAGS = {"br", "div", "li", "td", "th", "tr"}
 STRUCTURAL_TAGS = {"body", "div", "form", "table", "tbody", "tr", "td", "a"}
 SENTENCE_END_RE = re.compile(r'(?<!\.)(?:[.?!](?!\.)|\.{3})["\'”’\)\]\».]*(?=\s|$)')
 
@@ -82,7 +82,13 @@ class NomFulltextParser(HTMLParser):
         self._br_count = 0
         self._a_depth = 0
         self._in_title_hd = False
-        self._text_parts: list[str] = []
+        self._paragraphs: list[list[str]] = []
+        self._current_parts: list[str] = []
+
+    def _flush_paragraph(self) -> None:
+        if self._current_parts:
+            self._paragraphs.append(self._current_parts)
+            self._current_parts = []
 
     def _has_ancestor(self, tag: str, attr: str, expected: str, token: bool = False) -> bool:
         for t, attrs in self.stack:
@@ -158,12 +164,17 @@ class NomFulltextParser(HTMLParser):
                     if tag == "br":
                         self._br_count += 1
                         if self._br_count > 2 and self._a_depth == 0:
-                            self._text_parts.append(" ")
+                            self._current_parts.append(" ")
                     elif self._br_count >= 2:
                         if tag == "a":
+                            if self._a_depth == 0:
+                                self._current_parts.append(" ")
                             self._a_depth += 1
-                        elif self._a_depth == 0 and tag in BLOCK_SEPARATOR_TAGS:
-                            self._text_parts.append(" ")
+                        elif self._a_depth == 0:
+                            if tag == "p":
+                                self._flush_paragraph()
+                            elif tag in BLOCK_SEPARATOR_TAGS:
+                                self._current_parts.append(" ")
 
         if tag in STRUCTURAL_TAGS:
             self.stack.append((tag, attrs))
@@ -173,12 +184,12 @@ class NomFulltextParser(HTMLParser):
         if tag == "p":
             self._in_title_hd = False
             if self._in_third_tr and self._br_count >= 2 and self._a_depth == 0:
-                self._text_parts.append(" ")
+                self._flush_paragraph()
             return
 
         if tag not in STRUCTURAL_TAGS:
             if self._in_third_tr and self._br_count >= 2 and self._a_depth == 0 and tag in BLOCK_SEPARATOR_TAGS:
-                self._text_parts.append(" ")
+                self._current_parts.append(" ")
             return
 
         if not any(t == tag for t, _ in self.stack):
@@ -191,10 +202,11 @@ class NomFulltextParser(HTMLParser):
                 if popped_tag == "a" and self._a_depth > 0:
                     self._a_depth -= 1
                 elif self._br_count >= 2 and self._a_depth == 0 and popped_tag in BLOCK_SEPARATOR_TAGS:
-                    self._text_parts.append(" ")
+                    self._current_parts.append(" ")
 
                 self._third_tr_depth -= 1
                 if self._third_tr_depth <= 0:
+                    self._flush_paragraph()
                     self._in_third_tr = False
 
             if self._in_target_table:
@@ -214,7 +226,7 @@ class NomFulltextParser(HTMLParser):
         if self._in_title_hd:
             self.page_count_text.append(data)
         if self._in_third_tr and self._br_count >= 2 and self._a_depth == 0:
-            self._text_parts.append(data)
+            self._current_parts.append(data)
 
     @property
     def total_pages(self) -> int:
@@ -226,9 +238,8 @@ class NomFulltextParser(HTMLParser):
             return max(self.goto_pages) + 1
         return 1
 
-    @property
-    def extracted_text(self) -> str:
-        raw = "".join(self._text_parts)
+    @staticmethod
+    def _normalize_fragment(raw: str) -> str:
         # Remove stray C0/C1 control characters (e.g., U+009D from legacy encoding)
         # while keeping standard whitespace for normalization.
         cleaned = "".join(
@@ -239,6 +250,22 @@ class NomFulltextParser(HTMLParser):
         collapsed = re.sub(r"\s+", " ", cleaned).strip()
         # Clean stray spaces before punctuation introduced by removing inline <a> footnotes
         return re.sub(r"\s+([.,;:?!])", r"\1", collapsed)
+
+    @property
+    def extracted_paragraphs(self) -> list[str]:
+        all_parts = list(self._paragraphs)
+        if self._current_parts:
+            all_parts.append(self._current_parts)
+        paragraphs: list[str] = []
+        for parts in all_parts:
+            text = self._normalize_fragment("".join(parts))
+            if text:
+                paragraphs.append(text)
+        return paragraphs
+
+    @property
+    def extracted_text(self) -> str:
+        return "\n".join(self.extracted_paragraphs)
 
 
 def split_sentences(text: str) -> list[str]:
@@ -302,7 +329,9 @@ def crawl_section(
     if max_pages is not None:
         total_pages = min(total_pages, max_pages)
 
-    lines = split_sentences(parser_0.extracted_text)
+    lines: list[str] = []
+    for para in parser_0.extracted_paragraphs:
+        lines.extend(split_sentences(para))
     print(f"  [1/{total_pages}] {len(lines)} sentences")
 
     for page_idx in range(1, total_pages):
@@ -318,7 +347,9 @@ def crawl_section(
         parser_p = NomFulltextParser()
         parser_p.feed(html_p)
         parser_p.close()
-        page_lines = split_sentences(parser_p.extracted_text)
+        page_lines: list[str] = []
+        for para in parser_p.extracted_paragraphs:
+            page_lines.extend(split_sentences(para))
         lines.extend(page_lines)
         print(f"  [{page_idx + 1}/{total_pages}] {len(page_lines)} sentences")
 
