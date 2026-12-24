@@ -118,7 +118,7 @@ class DeuFraDataLoader(BaseDataLoader):
 class ChiSinoDataLoader(BaseDataLoader):
     def __init__(self, directory: str | Path):
         super().__init__(directory)
-        self.types = ["dvsktt_1", "dvsktt_2", "dvsktt_3", "dvsktt_4", "dvsktt_5"]
+        self.types = ["dvsktt_1"]  # , "dvsktt_2", "dvsktt_3", "dvsktt_4", "dvsktt_5"]
         self.source_lang = "chi"
         self.target_lang = "sino"
         self._load_data()
