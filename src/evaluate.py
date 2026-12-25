@@ -20,7 +20,7 @@ DATASET_GOLD_DIRS: dict[str, Path] = {
     "bleualign": Path("eval-data/bleualign/gold"),
     "parice": Path("eval-data/parice/gold"),
     "dvsktt-sino": Path("eval-data/dvsktt-sino/gold"),
-    "dvsktt-vie": Path("eval-data/dvsktt-vie/gold"),
+    "dvsktt-chi": Path("eval-data/dvsktt-chi/gold"),
 }
 
 

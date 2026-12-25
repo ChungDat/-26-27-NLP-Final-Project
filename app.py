@@ -9,8 +9,8 @@ from src.heuristics import get_heuristic, list_heuristics
 from src.writer import read_alignments_txt
 
 DEFAULT_SINO_DIR = "eval-data/dvsktt-sino/sino"
-DEFAULT_VIE_DIR = "eval-data/dvsktt-vie/vie"
-DEFAULT_GOLD_DIR = "eval-data/dvsktt-vie/gold"
+DEFAULT_VIE_DIR = "eval-data/dvsktt-sino/vie"
+DEFAULT_GOLD_DIR = "eval-data/dvsktt-sino/gold"
 
 
 def _read_lines(path: Path) -> list[str]:

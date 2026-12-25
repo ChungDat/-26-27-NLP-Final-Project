@@ -6,18 +6,18 @@ from typing import Any, Literal
 from src.aligner import create_alignments, readjust_path, sent_align_stage_1
 from src.dataloader import (
     BaseDataLoader,
-    ChiSinoDataLoader,
     ChiVieDataLoader,
     DeuFraDataLoader,
     EngIslDataLoader,
+    SinoVieDataLoader,
 )
 from src.writer import save_prediction_metadata, write_alignments_txt
 
 DATASET_CONFIG: dict[str, tuple[Path, type[BaseDataLoader]]] = {
     "bleualign": (Path("eval-data/bleualign"), DeuFraDataLoader),
     "parice": (Path("eval-data/parice"), EngIslDataLoader),
-    "dvsktt-sino": (Path("eval-data/dvsktt-sino"), ChiSinoDataLoader),
-    "dvsktt-vie": (Path("eval-data/dvsktt-vie"), ChiVieDataLoader),
+    "dvsktt-sino": (Path("eval-data/dvsktt-sino"), SinoVieDataLoader),
+    "dvsktt-chi": (Path("eval-data/dvsktt-chi"), ChiVieDataLoader),
 }
 
 

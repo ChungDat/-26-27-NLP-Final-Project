@@ -10,7 +10,8 @@ DOCUMENTS = [
 ]
 
 ROOT_DIRECTORY = Path("nomnaocr/Raw")
-OUTPUT_DIRECTORY = Path("eval-data/dvsktt")
+CHI_OUTPUT_DIR = Path("eval-data/dvsktt-chi/chi")
+SINO_OUTPUT_DIR = Path("eval-data/dvsktt-sino/sino")
 REPLACEMENT_CHAR = "\u3013"
 
 
@@ -33,21 +34,16 @@ def clean_text(text: str) -> str:
 
 
 def main():
-    han_dir = OUTPUT_DIRECTORY / "han"
-    han_vie_dir = OUTPUT_DIRECTORY / "han_vie"
-    gold_dir = OUTPUT_DIRECTORY / "gold"
-    han_dir.mkdir(parents=True, exist_ok=True)
-    han_vie_dir.mkdir(parents=True, exist_ok=True)
-    gold_dir.mkdir(parents=True, exist_ok=True)
+    CHI_OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    SINO_OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
     for doc_name, slug in DOCUMENTS:
         translation_path = ROOT_DIRECTORY / doc_name / "translation.txt"
         if not translation_path.exists():
             raise FileNotFoundError(f"Missing translation file: {translation_path}")
 
-        han_lines: list[str] = []
-        vie_lines: list[str] = []
-        gold_lines: list[str] = []
+        chi_lines: list[str] = []
+        sino_lines: list[str] = []
 
         with open(translation_path, "r", encoding="utf-8") as f:
             for line in f:
@@ -57,21 +53,16 @@ def main():
                 parts = line.split("\t")
                 if len(parts) < 2:
                     continue
-                idx = len(han_lines)
-                han_lines.append(clean_text(parts[0]))
-                vie_lines.append(clean_text(parts[1]))
-                gold_lines.append(f"[{idx}]:[{idx}]")
+                chi_lines.append(clean_text(parts[0]))
+                sino_lines.append(clean_text(parts[1]))
 
-        (han_dir / f"{slug}.txt").write_text(
-            "\n".join(han_lines) + "\n", encoding="utf-8"
+        (CHI_OUTPUT_DIR / f"{slug}.txt").write_text(
+            "\n".join(chi_lines) + "\n", encoding="utf-8"
         )
-        (han_vie_dir / f"{slug}.txt").write_text(
-            "\n".join(vie_lines) + "\n", encoding="utf-8"
+        (SINO_OUTPUT_DIR / f"{slug}.txt").write_text(
+            "\n".join(sino_lines) + "\n", encoding="utf-8"
         )
-        (gold_dir / f"{slug}.txt").write_text(
-            "\n".join(gold_lines) + "\n", encoding="utf-8"
-        )
-        print(f"{doc_name} -> {slug}.txt ({len(han_lines)} lines)")
+        print(f"{doc_name} -> {slug}.txt ({len(chi_lines)} lines)")
 
 
 if __name__ == "__main__":

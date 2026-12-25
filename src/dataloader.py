@@ -115,12 +115,12 @@ class DeuFraDataLoader(BaseDataLoader):
             raise FileNotFoundError(f"Can't find {self.directory} directory.")
 
 
-class ChiSinoDataLoader(BaseDataLoader):
+class SinoVieDataLoader(BaseDataLoader):
     def __init__(self, directory: str | Path):
         super().__init__(directory)
         self.types = ["dvsktt_1"]  # , "dvsktt_2", "dvsktt_3", "dvsktt_4", "dvsktt_5"]
-        self.source_lang = "chi"
-        self.target_lang = "sino"
+        self.source_lang = "sino"
+        self.target_lang = "vie"
         self._load_data()
 
     def _load_data(self):
@@ -190,6 +190,6 @@ class ChiVieDataLoader(BaseDataLoader):
 if __name__ == "__main__":
     # end_isl_dataloader = EngIslDataLoader(Path("eval-data/parice"))
     # deu_fra_dataloader = DeuFraDataLoader(Path("eval-data/bleualign"))
-    chi_sino_dataloader = ChiSinoDataLoader(Path("eval-data/dvsktt-sino"))
-    # chi_vie_dataloader = ChiVieDataLoader(Path("eval-data/dvsktt-vie"))
-    print(chi_sino_dataloader.alignments)
+    sino_vie_dataloader = SinoVieDataLoader(Path("eval-data/dvsktt-sino"))
+    # chi_vie_dataloader = ChiVieDataLoader(Path("eval-data/dvsktt-chi"))
+    print(sino_vie_dataloader.alignments)

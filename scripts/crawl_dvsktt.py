@@ -1,11 +1,11 @@
 from __future__ import annotations
 
 import argparse
-from html.parser import HTMLParser
-from pathlib import Path
 import re
 import time
 import unicodedata
+from html.parser import HTMLParser
+from pathlib import Path
 from urllib.parse import urljoin
 
 import requests
@@ -20,7 +20,7 @@ URLS = [
     "https://nomfoundation.org/nom-project/history-of-greater-vietnam/Fulltext/106-Khao-tong-luan?uiLang=vn",
 ]
 
-DEFAULT_OUTPUT = Path("eval-data/dvsktt-vie/vie/dvsktt_1.txt")
+DEFAULT_OUTPUT = Path("eval-data/dvsktt-chi/vie/dvsktt_1.txt")
 REPLACEMENT_CHAR = "\u3013"
 VOID_TAGS = {
     "area",
@@ -90,7 +90,9 @@ class NomFulltextParser(HTMLParser):
             self._paragraphs.append(self._current_parts)
             self._current_parts = []
 
-    def _has_ancestor(self, tag: str, attr: str, expected: str, token: bool = False) -> bool:
+    def _has_ancestor(
+        self, tag: str, attr: str, expected: str, token: bool = False
+    ) -> bool:
         for t, attrs in self.stack:
             if t != tag:
                 continue
@@ -104,7 +106,8 @@ class NomFulltextParser(HTMLParser):
 
     def _in_expected_container(self) -> bool:
         return (
-            self._has_ancestor("body", "class", "", token=False) or any(t == "body" for t, _ in self.stack)
+            self._has_ancestor("body", "class", "", token=False)
+            or any(t == "body" for t, _ in self.stack)
         ) and (
             self._has_ancestor("div", "id", "container")
             and self._has_ancestor("div", "id", "body")
@@ -112,7 +115,9 @@ class NomFulltextParser(HTMLParser):
             and self._has_ancestor("div", "class", "box", token=True)
         )
 
-    def handle_starttag(self, tag: str, attrs_list: list[tuple[str, str | None]]) -> None:
+    def handle_starttag(
+        self, tag: str, attrs_list: list[tuple[str, str | None]]
+    ) -> None:
         tag = tag.lower()
         attrs = {k.lower(): (v or "") for k, v in attrs_list}
 
@@ -135,7 +140,11 @@ class NomFulltextParser(HTMLParser):
                 if name:
                     self.form_inputs[name] = attrs.get("value", "")
 
-            if tag == "p" and "title_hd" in attrs.get("class", "").split() and not self._in_target_table:
+            if (
+                tag == "p"
+                and "title_hd" in attrs.get("class", "").split()
+                and not self._in_target_table
+            ):
                 self._in_title_hd = True
 
             if tag == "table" and not self._in_target_table:
@@ -188,7 +197,12 @@ class NomFulltextParser(HTMLParser):
             return
 
         if tag not in STRUCTURAL_TAGS:
-            if self._in_third_tr and self._br_count >= 2 and self._a_depth == 0 and tag in BLOCK_SEPARATOR_TAGS:
+            if (
+                self._in_third_tr
+                and self._br_count >= 2
+                and self._a_depth == 0
+                and tag in BLOCK_SEPARATOR_TAGS
+            ):
                 self._current_parts.append(" ")
             return
 
@@ -201,7 +215,11 @@ class NomFulltextParser(HTMLParser):
             if self._in_third_tr:
                 if popped_tag == "a" and self._a_depth > 0:
                     self._a_depth -= 1
-                elif self._br_count >= 2 and self._a_depth == 0 and popped_tag in BLOCK_SEPARATOR_TAGS:
+                elif (
+                    self._br_count >= 2
+                    and self._a_depth == 0
+                    and popped_tag in BLOCK_SEPARATOR_TAGS
+                ):
                     self._current_parts.append(" ")
 
                 self._third_tr_depth -= 1
