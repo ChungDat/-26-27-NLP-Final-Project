@@ -6,7 +6,7 @@ from typing import Literal
 
 import numpy as np
 from numpy.typing import NDArray
-from rich.progress import Progress
+from tqdm.auto import tqdm
 
 from src.scoring import alignment_score_batch, labse_score_batch
 
@@ -76,14 +76,13 @@ def sent_align_stage_1(
     score_matrix = np.zeros((sources_len + 1, targets_len + 1))
     predecessors: dict[tuple[int, int], tuple[int, int]] = {}
 
-    with Progress() as progress:
-        task = progress.add_task(
-            "Processing", total=(sources_len + 1) * (targets_len + 1)
-        )
+    total = (sources_len + 1) * (targets_len + 1)
+
+    with tqdm(total=total, desc="Stage 1: Aligning sentences") as pbar:
         for row in range(sources_len + 1):
             for col in range(targets_len + 1):
                 if row == 0 and col == 0:
-                    progress.advance(task)
+                    pbar.update(1)
                     continue
 
                 current_node = (row, col)
@@ -146,7 +145,7 @@ def sent_align_stage_1(
                         )
                         predecessors[current_node] = adj_node_2
 
-                progress.advance(task)
+                pbar.update(1)
 
     return score_matrix, predecessors
 
@@ -248,7 +247,7 @@ def _reevaluate_alignments(
     """Split m-n alignments and trim 1-n / n-1 alignments using highest LaBSE score."""
     kept: list[dict[str, list[int]]] = []
 
-    for aln in alignments:
+    for aln in tqdm(alignments, desc="Stage 2: Reevaluating alignments"):
         src_idx = sorted(aln["source"])
         trg_idx = sorted(aln["target"])
         if not src_idx or not trg_idx:
@@ -342,21 +341,26 @@ def _absorb_nulls_heap(
     for idx in range(len(kept)):
         push_candidates(idx)
 
-    while heap:
-        _, aln_idx, ver, side, absorbed_idx, new_score, new_src, new_trg = (
-            heapq.heappop(heap)
-        )
-        if ver != versions[aln_idx]:
-            continue
-        free_set = free_sources if side == "s" else free_targets
-        if absorbed_idx not in free_set:
-            continue
+    with tqdm(
+        total=len(free_sources) + len(free_targets),
+        desc="Stage 2: Absorbing nulls",
+    ) as pbar:
+        while heap:
+            _, aln_idx, ver, side, absorbed_idx, new_score, new_src, new_trg = (
+                heapq.heappop(heap)
+            )
+            if ver != versions[aln_idx]:
+                continue
+            free_set = free_sources if side == "s" else free_targets
+            if absorbed_idx not in free_set:
+                continue
 
-        free_set.remove(absorbed_idx)
-        kept[aln_idx] = {"source": new_src, "target": new_trg}
-        base_scores[aln_idx] = new_score
-        versions[aln_idx] += 1
-        push_candidates(aln_idx)
+            free_set.remove(absorbed_idx)
+            kept[aln_idx] = {"source": new_src, "target": new_trg}
+            base_scores[aln_idx] = new_score
+            versions[aln_idx] += 1
+            pbar.update(1)
+            push_candidates(aln_idx)
 
 
 def _absorb_nulls_sequential(
@@ -367,31 +371,36 @@ def _absorb_nulls_sequential(
     targets: list[str],
 ) -> None:
     """SentAlign 1.0: sequentially absorb adjacent null sentences while score improves."""
-    changed = True
-    while changed:
-        changed = False
-        for idx, aln in enumerate(kept):
-            cands = _neighbor_candidates(aln, free_sources, free_targets)
-            if not cands:
-                continue
-            batch_src = [[sources[i] for i in aln["source"]]] + [
-                [sources[i] for i in c[2]] for c in cands
-            ]
-            batch_trg = [[targets[j] for j in aln["target"]]] + [
-                [targets[j] for j in c[3]] for c in cands
-            ]
-            scores = labse_score_batch(batch_src, batch_trg)
-            best_score = float(scores[0])
-            best_cand = None
-            for cand, cand_score in zip(cands, scores[1:]):
-                if float(cand_score) > best_score:
-                    best_score = float(cand_score)
-                    best_cand = cand
-            if best_cand is not None:
-                side, absorbed_idx, new_src, new_trg = best_cand
-                (free_sources if side == "s" else free_targets).remove(absorbed_idx)
-                kept[idx] = {"source": new_src, "target": new_trg}
-                changed = True
+    with tqdm(
+        total=len(free_sources) + len(free_targets),
+        desc="Stage 2: Absorbing nulls",
+    ) as pbar:
+        changed = True
+        while changed:
+            changed = False
+            for idx, aln in enumerate(kept):
+                cands = _neighbor_candidates(aln, free_sources, free_targets)
+                if not cands:
+                    continue
+                batch_src = [[sources[i] for i in aln["source"]]] + [
+                    [sources[i] for i in c[2]] for c in cands
+                ]
+                batch_trg = [[targets[j] for j in aln["target"]]] + [
+                    [targets[j] for j in c[3]] for c in cands
+                ]
+                scores = labse_score_batch(batch_src, batch_trg)
+                best_score = float(scores[0])
+                best_cand = None
+                for cand, cand_score in zip(cands, scores[1:]):
+                    if float(cand_score) > best_score:
+                        best_score = float(cand_score)
+                        best_cand = cand
+                if best_cand is not None:
+                    side, absorbed_idx, new_src, new_trg = best_cand
+                    (free_sources if side == "s" else free_targets).remove(absorbed_idx)
+                    kept[idx] = {"source": new_src, "target": new_trg}
+                    pbar.update(1)
+                    changed = True
 
 
 def _fill_null_alignments(
