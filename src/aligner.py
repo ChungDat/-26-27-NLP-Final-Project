@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import heapq
+import logging
 from itertools import combinations
 from typing import Literal
 
@@ -11,6 +12,19 @@ from tqdm.auto import tqdm
 from src.scoring import alignment_score_batch, labse_score_batch
 
 TIE_EPS = 1e-6
+
+logger = logging.getLogger(__name__)
+
+
+def _log_milestone(label: str, current: int, total: int, next_pct: int) -> int:
+    """Log progress at every 10% milestone and return the next milestone threshold."""
+    if total <= 0:
+        return next_pct
+    pct = (current * 100) // total
+    while pct >= next_pct and next_pct <= 100:
+        logger.info("%s - %d%% (%d/%d)", label, next_pct, current, total)
+        next_pct += 10
+    return next_pct
 
 
 def create_alignments(
@@ -246,11 +260,18 @@ def _reevaluate_alignments(
 ) -> list[dict[str, list[int]]]:
     """Split m-n alignments and trim 1-n / n-1 alignments using highest LaBSE score."""
     kept: list[dict[str, list[int]]] = []
+    total = len(alignments)
+    next_pct = 10
 
-    for aln in tqdm(alignments, desc="Stage 2: Reevaluating alignments"):
+    for idx, aln in enumerate(
+        tqdm(alignments, desc="Stage 2: Reevaluating alignments"), start=1
+    ):
         src_idx = sorted(aln["source"])
         trg_idx = sorted(aln["target"])
         if not src_idx or not trg_idx:
+            next_pct = _log_milestone(
+                "Stage 2: Reevaluating alignments", idx, total, next_pct
+            )
             continue
 
         if len(src_idx) == 1 and len(trg_idx) == 1:
@@ -265,6 +286,10 @@ def _reevaluate_alignments(
             best = _best_subset_pair(src_idx, trg_idx, sources, targets, contiguous)
             if best is not None:
                 kept.append({"source": best[0], "target": best[1]})
+
+        next_pct = _log_milestone(
+            "Stage 2: Reevaluating alignments", idx, total, next_pct
+        )
 
     return kept
 
@@ -341,8 +366,12 @@ def _absorb_nulls_heap(
     for idx in range(len(kept)):
         push_candidates(idx)
 
+    total_free = len(free_sources) + len(free_targets)
+    absorbed = 0
+    next_pct = 10
+
     with tqdm(
-        total=len(free_sources) + len(free_targets),
+        total=total_free,
         desc="Stage 2: Absorbing nulls",
     ) as pbar:
         while heap:
@@ -359,7 +388,11 @@ def _absorb_nulls_heap(
             kept[aln_idx] = {"source": new_src, "target": new_trg}
             base_scores[aln_idx] = new_score
             versions[aln_idx] += 1
+            absorbed += 1
             pbar.update(1)
+            next_pct = _log_milestone(
+                "Stage 2: Absorbing nulls", absorbed, total_free, next_pct
+            )
             push_candidates(aln_idx)
 
 
@@ -371,8 +404,12 @@ def _absorb_nulls_sequential(
     targets: list[str],
 ) -> None:
     """SentAlign 1.0: sequentially absorb adjacent null sentences while score improves."""
+    total_free = len(free_sources) + len(free_targets)
+    absorbed = 0
+    next_pct = 10
+
     with tqdm(
-        total=len(free_sources) + len(free_targets),
+        total=total_free,
         desc="Stage 2: Absorbing nulls",
     ) as pbar:
         changed = True
@@ -399,7 +436,11 @@ def _absorb_nulls_sequential(
                     side, absorbed_idx, new_src, new_trg = best_cand
                     (free_sources if side == "s" else free_targets).remove(absorbed_idx)
                     kept[idx] = {"source": new_src, "target": new_trg}
+                    absorbed += 1
                     pbar.update(1)
+                    next_pct = _log_milestone(
+                        "Stage 2: Absorbing nulls", absorbed, total_free, next_pct
+                    )
                     changed = True
 
 
